@@ -46,11 +46,20 @@ public class CategoriesController {
         return  ResponseEntity.status(HttpStatus.CREATED).body(categoryService.getById(id));// get the category by id
     }
 
+
+
     // GET all products in a category
     // e.g. http://localhost:8080/categories/1/products
     @GetMapping("{categoryId}/products")
-    public List<Product> getProductsById(@PathVariable int categoryId) {
-        return productService.listByCategoryId(categoryId); // get products by categoryId
+    public ResponseEntity<List<Product>>getProductsById(@PathVariable int categoryId) {
+        if(categoryService.getById(categoryId).isEmpty())
+        {return ResponseEntity.notFound().build();
+
+        }
+
+
+        return ResponseEntity.ok(productService.listByCategoryId(categoryId)); // get products by categoryId
+
     }
 
     // POST - add a new category (ADMIN only)
