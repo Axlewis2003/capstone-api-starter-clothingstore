@@ -27,16 +27,30 @@ public class CategoryService {
 
     public Category create(Category category) {
         // create a new category
-        return null;
+        return categoryRepository.save(category);
     }
 
+    //The category here is a updated version of our current category!
     public Category update(int categoryId, Category category) {
-        // update category and return the updated category
-        return null;
+
+        //If the category id is empty we throw it
+        Category existing = categoryRepository.findById(categoryId).orElseThrow();
+
+        //We set the updates with the new category from the parameters
+        existing.setDescription(category.getDescription());
+        existing.setName(category.getName());
+
+        //We need to save our changes in the data base
+        categoryRepository.save(existing);
+
+        return existing;
     }
 
     public void delete(int categoryId) {
         // delete category
+        Category existing = categoryRepository.findById(categoryId).orElseThrow();
+
+        categoryRepository.delete(existing);
     }
 
 }

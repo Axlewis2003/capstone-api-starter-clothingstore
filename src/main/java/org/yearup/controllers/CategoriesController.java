@@ -43,7 +43,7 @@ public class CategoriesController {
             return ResponseEntity.notFound().build();
         }
 
-        return  ResponseEntity.status(HttpStatus.CREATED).body(categoryService.getById(id));// get the category by id
+        return  ResponseEntity.ok(categoryService.getById(id));// get the category by id
     }
 
 
@@ -57,7 +57,6 @@ public class CategoriesController {
 
         }
 
-
         return ResponseEntity.ok(productService.listByCategoryId(categoryId)); // get products by categoryId
 
     }
@@ -65,7 +64,6 @@ public class CategoriesController {
     // POST - add a new category (ADMIN only)
     @PostMapping
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @ResponseStatus(HttpStatus.CREATED)     // returns 201 Created
     public ResponseEntity<Category> addCategory(@RequestBody Category category) {
         return ResponseEntity.status(201).body(categoryService.create(category));
     }
@@ -73,15 +71,25 @@ public class CategoriesController {
     // PUT - update category by id (ADMIN only)
     @PutMapping("{id}")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public Category updateCategory(@PathVariable int id, @RequestBody Category category) {
-        return categoryService.update(id, category); // update and return 200 OK
+    public ResponseEntity<Category> updateCategory(@PathVariable int id, @RequestBody Category category) {
+
+        //This checks to see if the id is empty and if it's empty we return a 404 status code
+        if (categoryService.getById(id).isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(categoryService.update(id, category)); // update and return 200 OK
     }
 
     // DELETE - delete category by id (ADMIN only)
     @DeleteMapping("{id}")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @ResponseStatus(HttpStatus.NO_CONTENT)  // returns 204 No Content
     public ResponseEntity<Void> deleteCategory(@PathVariable int id) {
+
+        if (categoryService.getById(id).isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
         categoryService.delete(id);
         return ResponseEntity.noContent().build();
     }
